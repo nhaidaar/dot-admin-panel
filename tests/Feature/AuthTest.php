@@ -10,6 +10,14 @@ class AuthTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_invalid_credentials_return_to_the_login_form_without_the_password(): void
+    {
+        $this->post('/login', ['email' => 'invalid', 'password' => 'secret'])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('email')
+            ->assertSessionMissing('_old_input.password');
+    }
+
     public function test_admin_can_log_in_and_log_out(): void
     {
         $user = User::factory()->create();

@@ -5,22 +5,17 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AssetRequest;
 use App\Models\Asset;
 use App\Models\Location;
-use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
 
 class AssetController extends Controller
 {
-    public function index(Request $request)
+    public function index(AssetRequest $request)
     {
-        $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-            'location_id' => ['nullable', 'integer', 'exists:locations,id'],
-        ]);
-
+        $search = $request->validated('search');
+        $locationId = $request->validated('location_id');
         $query = Asset::with('location');
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-
+        if ($search !== null) {
             // Filter lokasi harus berlaku untuk nama dan kode sekaligus.
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%$search%")
@@ -28,8 +23,8 @@ class AssetController extends Controller
             });
         }
 
-        if ($request->filled('location_id')) {
-            $query->where('location_id', $request->input('location_id'));
+        if ($locationId !== null) {
+            $query->where('location_id', $locationId);
         }
 
         $assets = $query->latest('id')->paginate(10)->withQueryString();
@@ -47,7 +42,16 @@ class AssetController extends Controller
 
     public function store(AssetRequest $request)
     {
-        Asset::create($request->validated());
+        $data = $request->validated();
+
+        try {
+            Asset::create($data);
+        } catch (QueryException $e) {
+            report($e);
+
+            return to_route('assets.create')->withInput($data)
+                ->with('error', 'Aset gagal ditambahkan. Silakan coba lagi.');
+        }
 
         return to_route('assets.index')->with('success', 'Aset berhasil ditambahkan.');
     }
@@ -61,14 +65,29 @@ class AssetController extends Controller
 
     public function update(AssetRequest $request, Asset $asset)
     {
-        $asset->update($request->validated());
+        $data = $request->validated();
+
+        try {
+            $asset->update($data);
+        } catch (QueryException $e) {
+            report($e);
+
+            return to_route('assets.edit', $asset)->withInput($data)
+                ->with('error', 'Perubahan aset gagal disimpan. Silakan coba lagi.');
+        }
 
         return to_route('assets.index')->with('success', 'Perubahan aset berhasil disimpan.');
     }
 
     public function destroy(Asset $asset)
     {
-        $asset->delete();
+        try {
+            $asset->delete();
+        } catch (QueryException $e) {
+            report($e);
+
+            return back(fallback: route('assets.index'))->with('error', 'Aset gagal dihapus. Silakan coba lagi.');
+        }
 
         return to_route('assets.index')->with('success', 'Aset berhasil dihapus.');
     }

@@ -24,6 +24,9 @@
     @endauth
 
     <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        @if (session('error'))
+            <p role="alert" class="mb-4 rounded-md bg-red-100 px-4 py-3 text-red-900">{{ session('error') }}</p>
+        @endif
         @yield('content')
     </main>
 </body>

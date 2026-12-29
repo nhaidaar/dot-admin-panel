@@ -10,6 +10,25 @@ class AssetRequest extends FormRequest
 {
     public function rules(): array
     {
+        if ($this->routeIs('assets.index')) {
+            $this->redirectRoute = 'assets.index';
+
+            return $this->filterRules();
+        }
+
+        return $this->saveRules();
+    }
+
+    private function filterRules(): array
+    {
+        return [
+            'search' => ['nullable', 'string', 'max:100'],
+            'location_id' => ['nullable', 'integer', 'exists:locations,id'],
+        ];
+    }
+
+    private function saveRules(): array
+    {
         return [
             'code' => ['required', 'string', 'max:30', Rule::unique('assets')->ignore($this->route('asset'))],
             'name' => ['required', 'string', 'max:255'],

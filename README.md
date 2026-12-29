@@ -64,7 +64,9 @@ Buka [http://127.0.0.1:8000](http://127.0.0.1:8000). Untuk mengubah tampilan saa
 - [AuthController](app/Http/Controllers/AuthController.php) memeriksa email dan kata sandi dengan `Auth::attempt()`. Setelah lima percobaan gagal dalam satu menit, login untuk kombinasi email dan alamat IP tersebut dibatasi sementara. Semua rute aset dilindungi middleware `auth`.
 - Setiap [aset](app/Models/Asset.php) memiliki satu [lokasi](app/Models/Location.php) melalui `assets.location_id`. Satu lokasi bisa digunakan banyak aset. MySQL mencegah penghapusan lokasi yang masih dipakai.
 - [AssetController](app/Http/Controllers/AssetController.php) memuat lokasi dengan `with('location')` agar tidak menjalankan kueri lokasi per baris. Daftar menampilkan 10 aset per halaman dan mempertahankan filter saat berpindah halaman.
-- Halaman tambah dan edit menggunakan [form Blade](resources/views/assets/_form.blade.php) dan [aturan validasi](app/Http/Requests/AssetRequest.php) yang sama.
+- [AssetRequest](app/Http/Requests/AssetRequest.php) memisahkan validasi filter pencarian di `filterRules()` dan validasi data aset di `saveRules()`. Halaman tambah dan edit menggunakan [form Blade](resources/views/assets/_form.blade.php) dan aturan penyimpanan yang sama.
+- [LoginRequest](app/Http/Requests/LoginRequest.php) memvalidasi email dan kata sandi sebelum proses autentikasi.
+- Jika database menolak penulisan aset, controller melaporkan kesalahan lewat `report()` dan menampilkan pesan singkat. Isian form tambah dan edit tetap tersedia untuk dicoba kembali.
 
 ## Pengujian
 

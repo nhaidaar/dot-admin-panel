@@ -4,12 +4,81 @@ namespace Tests\Feature;
 
 use App\Models\Location;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
 use Tests\TestCase;
 
 class AssetTest extends TestCase
 {
     use RefreshDatabase;
+
+    private function failDatabaseWrites(): void
+    {
+        DB::beforeExecuting(function ($sql) {
+            if (preg_match('/^(insert|update|delete) /i', $sql)) {
+                throw new QueryException('testing', $sql, [], new RuntimeException('Database read-only'));
+            }
+        });
+    }
+
+    public function test_failed_insert_keeps_the_form_input(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $room = Location::create(['name' => 'Gudang']);
+        $this->failDatabaseWrites();
+
+        $this->from('/assets/create')->post('/assets', [
+            'code' => 'K01',
+            'name' => 'Kursi',
+            'location_id' => $room->id,
+            'condition' => 'Baik',
+        ])->assertRedirect('/assets/create')->assertSessionMissing('success');
+
+        $this->get('/assets/create')->assertSeeText('Aset gagal ditambahkan.')
+            ->assertSee('value="K01"', false)->assertDontSee('Database read-only');
+    }
+
+    public function test_failed_update_keeps_the_unsaved_changes_in_the_edit_form(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $room = Location::create(['name' => 'Gudang']);
+        $asset = $room->assets()->create(['code' => 'K01', 'name' => 'Kursi', 'condition' => 'Baik']);
+        $this->failDatabaseWrites();
+
+        $this->from("/assets/$asset->id/edit")->put("/assets/$asset->id", [
+            'code' => 'K01',
+            'name' => 'Kursi Putar',
+            'location_id' => $room->id,
+            'condition' => 'Baik',
+        ])->assertRedirect("/assets/$asset->id/edit")->assertSessionMissing('success');
+
+        $this->get("/assets/$asset->id/edit")->assertSeeText('Perubahan aset gagal disimpan.')
+            ->assertSee('value="Kursi Putar"', false);
+    }
+
+    public function test_failed_delete_returns_to_the_filtered_list_with_an_error(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $room = Location::create(['name' => 'Gudang']);
+        $asset = $room->assets()->create(['code' => 'K01', 'name' => 'Kursi', 'condition' => 'Baik']);
+        $this->failDatabaseWrites();
+
+        $this->from('/assets?search=K01')->delete("/assets/$asset->id")
+            ->assertRedirect('/assets?search=K01')->assertSessionMissing('success');
+
+        $this->get('/assets?search=K01')->assertSeeText('Aset gagal dihapus.')->assertSeeText('Kursi');
+    }
+
+    public function test_invalid_filters_return_to_the_asset_list_with_errors(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get('/assets?search='.str_repeat('a', 101).'&location_id=999')
+            ->assertRedirect('/assets')
+            ->assertSessionHasErrors(['search', 'location_id']);
+    }
 
     public function test_demo_account_can_browse_assets_and_their_locations(): void
     {
