@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@layer base {
+    input, select, textarea {
+        @apply block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm;
+    }
+
+    label {
+        @apply mb-1.5 block font-medium;
+    }
+
+    th, td {
+        @apply wrap-anywhere md:px-5 md:py-3;
+    }
+
+    th {
+        @apply font-medium;
+    }
+
+    button {
+        @apply cursor-pointer;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-blue-600;
+    }
+}
+
+@layer components {
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700;
+    }
+}
