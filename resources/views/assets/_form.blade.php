@@ -26,8 +26,8 @@
         <label for="condition">Kondisi</label>
         <select id="condition" name="condition" required>
             <option value="">Pilih kondisi</option>
-            @foreach (\App\Models\Asset::CONDITIONS as $condition)
-                <option @selected(old('condition', $asset->condition ?? '') === $condition)>{{ $condition }}</option>
+            @foreach (\App\Enums\AssetCondition::cases() as $condition)
+                <option @selected(old('condition', $asset->condition->value ?? '') === $condition->value)>{{ $condition->value }}</option>
             @endforeach
         </select>
         @error('condition') <p role="alert" class="mt-1 text-red-700">{{ $message }}</p> @enderror

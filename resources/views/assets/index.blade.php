@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@use('App\Enums\AssetCondition')
 
 @section('title', 'Data Aset')
 
@@ -63,10 +64,10 @@
                             <td class="col-start-2 row-start-1 justify-self-end">
                                 <span @class([
                                     'inline-block rounded-full px-2.5 py-1 text-xs font-medium',
-                                    'bg-green-50 text-green-800' => $asset->condition === 'Baik',
-                                    'bg-amber-50 text-amber-800' => $asset->condition === 'Rusak Ringan',
-                                    'bg-red-50 text-red-700' => $asset->condition === 'Rusak Berat',
-                                ])>{{ $asset->condition }}</span>
+                                    'bg-green-50 text-green-800' => $asset->condition === AssetCondition::Good,
+                                    'bg-amber-50 text-amber-800' => $asset->condition === AssetCondition::MinorDamage,
+                                    'bg-red-50 text-red-700' => $asset->condition === AssetCondition::MajorDamage,
+                                ])>{{ $asset->condition->value }}</span>
                             </td>
                             <td>
                                 <div class="flex justify-end gap-4 font-medium">

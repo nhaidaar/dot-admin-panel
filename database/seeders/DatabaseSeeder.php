@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\AssetCondition;
 use App\Models\Asset;
 use App\Models\Location;
 use App\Models\User;
@@ -17,31 +18,31 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $assets = [
-            ['Laptop Lenovo ThinkPad T480', 'Ruang IT', 'Baik', null],
-            ['Printer Epson L3110', 'Ruang Admin', 'Rusak Ringan', 'Hasil cetak bergaris'],
-            ['AC Panasonic 1 PK', 'Ruang Meeting', 'Baik', null],
-            ['Kursi Kerja', 'Ruang HRD', 'Rusak Ringan', 'Roda kanan lepas'],
-            ['Monitor Samsung 24 Inch', 'Ruang IT', 'Rusak Berat', 'Tidak menyala'],
-            ['Dispenser Miyako', 'Pantry', 'Baik', null],
-            ['Lemari Arsip Besi', 'Ruang Admin', 'Baik', null],
-            ['Telepon Panasonic', 'Resepsionis', 'Baik', null],
-            ['Meja Rapat', 'Ruang Meeting', 'Baik', null],
-            ['Kulkas Sharp', 'Pantry', 'Baik', null],
-            ['Proyektor Epson EB-X06', 'Ruang Meeting', 'Rusak Ringan', 'Gambar mulai redup'],
-            ['Mesin Penghancur Kertas', 'Ruang HRD', 'Baik', null],
-            ['Router MikroTik', 'Ruang IT', 'Baik', null],
-            ['Meja Kerja', 'Ruang Admin', 'Baik', null],
-            ['Scanner Canon LiDE 300', 'Ruang Admin', 'Rusak Berat', 'Sensor tidak bergerak'],
-            ['Kamera Logitech C920', 'Ruang Meeting', 'Baik', null],
-            ['Kursi Tunggu', 'Resepsionis', 'Baik', null],
-            ['Printer HP LaserJet', 'Ruang HRD', 'Rusak Ringan', 'Kertas sering tersangkut'],
-            ['Microwave Sharp', 'Pantry', 'Baik', null],
-            ['Monitor LG 24 Inch', 'Ruang IT', 'Baik', null],
-            ['UPS APC 650 VA', 'Ruang IT', 'Rusak Berat', 'Baterai bocor'],
-            ['Papan Tulis Magnetik', 'Ruang Meeting', 'Baik', null],
-            ['Lemari Dokumen', 'Ruang HRD', 'Rusak Ringan', 'Kunci pintu macet'],
-            ['Mesin Absensi Fingerspot', 'Resepsionis', 'Baik', null],
-            ['Laptop Asus VivoBook 14', 'Ruang Admin', 'Baik', null],
+            ['Laptop Lenovo ThinkPad T480', 'Ruang IT', AssetCondition::Good, null],
+            ['Printer Epson L3110', 'Ruang Admin', AssetCondition::MinorDamage, 'Hasil cetak bergaris'],
+            ['AC Panasonic 1 PK', 'Ruang Meeting', AssetCondition::Good, null],
+            ['Kursi Kerja', 'Ruang HRD', AssetCondition::MinorDamage, 'Roda kanan lepas'],
+            ['Monitor Samsung 24 Inch', 'Ruang IT', AssetCondition::MajorDamage, 'Tidak menyala'],
+            ['Dispenser Miyako', 'Pantry', AssetCondition::Good, null],
+            ['Lemari Arsip Besi', 'Ruang Admin', AssetCondition::Good, null],
+            ['Telepon Panasonic', 'Resepsionis', AssetCondition::Good, null],
+            ['Meja Rapat', 'Ruang Meeting', AssetCondition::Good, null],
+            ['Kulkas Sharp', 'Pantry', AssetCondition::Good, null],
+            ['Proyektor Epson EB-X06', 'Ruang Meeting', AssetCondition::MinorDamage, 'Gambar mulai redup'],
+            ['Mesin Penghancur Kertas', 'Ruang HRD', AssetCondition::Good, null],
+            ['Router MikroTik', 'Ruang IT', AssetCondition::Good, null],
+            ['Meja Kerja', 'Ruang Admin', AssetCondition::Good, null],
+            ['Scanner Canon LiDE 300', 'Ruang Admin', AssetCondition::MajorDamage, 'Sensor tidak bergerak'],
+            ['Kamera Logitech C920', 'Ruang Meeting', AssetCondition::Good, null],
+            ['Kursi Tunggu', 'Resepsionis', AssetCondition::Good, null],
+            ['Printer HP LaserJet', 'Ruang HRD', AssetCondition::MinorDamage, 'Kertas sering tersangkut'],
+            ['Microwave Sharp', 'Pantry', AssetCondition::Good, null],
+            ['Monitor LG 24 Inch', 'Ruang IT', AssetCondition::Good, null],
+            ['UPS APC 650 VA', 'Ruang IT', AssetCondition::MajorDamage, 'Baterai bocor'],
+            ['Papan Tulis Magnetik', 'Ruang Meeting', AssetCondition::Good, null],
+            ['Lemari Dokumen', 'Ruang HRD', AssetCondition::MinorDamage, 'Kunci pintu macet'],
+            ['Mesin Absensi Fingerspot', 'Resepsionis', AssetCondition::Good, null],
+            ['Laptop Asus VivoBook 14', 'Ruang Admin', AssetCondition::Good, null],
         ];
 
         foreach ($assets as $i => [$name, $room, $condition, $notes]) {

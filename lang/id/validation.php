@@ -8,7 +8,7 @@ return [
     'unique' => ':Attribute sudah digunakan.',
     'integer' => ':Attribute tidak valid.',
     'exists' => ':Attribute tidak ditemukan.',
-    'in' => ':Attribute tidak valid.',
+    'enum' => ':Attribute tidak valid.',
     'attributes' => [
         'password' => 'kata sandi',
         'code' => 'kode aset',

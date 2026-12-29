@@ -5,50 +5,38 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AssetRequest;
 use App\Models\Asset;
 use App\Models\Location;
-use Illuminate\Database\QueryException;
+use App\Services\AssetService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class AssetController extends Controller
 {
-    public function index(AssetRequest $request)
+    public function __construct(private readonly AssetService $assetService) {}
+
+    public function index(AssetRequest $request): View
     {
-        $search = $request->validated('search');
-        $locationId = $request->validated('location_id');
-        $query = Asset::with('location');
-
-        if ($search !== null) {
-            // Filter lokasi harus berlaku untuk nama dan kode sekaligus.
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%$search%")
-                    ->orWhere('code', 'like', "%$search%");
-            });
-        }
-
-        if ($locationId !== null) {
-            $query->where('location_id', $locationId);
-        }
-
-        $assets = $query->latest('id')->paginate(10)->withQueryString();
-        $locations = Location::orderBy('name')->get();
+        $assets = Asset::with('location')
+            ->filter($request->validated())
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString();
+        $locations = Location::options();
 
         return view('assets.index', compact('assets', 'locations'));
     }
 
-    public function create()
+    public function create(): View
     {
-        $locations = Location::orderBy('name')->get();
+        $locations = Location::options();
 
         return view('assets.create', compact('locations'));
     }
 
-    public function store(AssetRequest $request)
+    public function store(AssetRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
-        try {
-            Asset::create($data);
-        } catch (QueryException $e) {
-            report($e);
-
+        if (! $this->assetService->create($data)) {
             return to_route('assets.create')->withInput($data)
                 ->with('error', 'Aset gagal ditambahkan. Silakan coba lagi.');
         }
@@ -56,22 +44,18 @@ class AssetController extends Controller
         return to_route('assets.index')->with('success', 'Aset berhasil ditambahkan.');
     }
 
-    public function edit(Asset $asset)
+    public function edit(Asset $asset): View
     {
-        $locations = Location::orderBy('name')->get();
+        $locations = Location::options();
 
         return view('assets.edit', compact('asset', 'locations'));
     }
 
-    public function update(AssetRequest $request, Asset $asset)
+    public function update(AssetRequest $request, Asset $asset): RedirectResponse
     {
         $data = $request->validated();
 
-        try {
-            $asset->update($data);
-        } catch (QueryException $e) {
-            report($e);
-
+        if (! $this->assetService->update($asset, $data)) {
             return to_route('assets.edit', $asset)->withInput($data)
                 ->with('error', 'Perubahan aset gagal disimpan. Silakan coba lagi.');
         }
@@ -79,13 +63,9 @@ class AssetController extends Controller
         return to_route('assets.index')->with('success', 'Perubahan aset berhasil disimpan.');
     }
 
-    public function destroy(Asset $asset)
+    public function destroy(Asset $asset): RedirectResponse
     {
-        try {
-            $asset->delete();
-        } catch (QueryException $e) {
-            report($e);
-
+        if (! $this->assetService->delete($asset)) {
             return back(fallback: route('assets.index'))->with('error', 'Aset gagal dihapus. Silakan coba lagi.');
         }
 
